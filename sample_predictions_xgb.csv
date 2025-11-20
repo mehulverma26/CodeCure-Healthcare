@@ -1,0 +1,6 @@
+phq_sum,True_Severity,Predicted_Severity,True_Risk,Predicted_Risk
+22.0,Severe,Severe,Low Risk,Low Risk
+6.0,Mild,Mild,Low Risk,Low Risk
+4.0,Minimal,Minimal,Low Risk,Low Risk
+27.0,Severe,Severe,High Risk,High Risk
+20.0,Severe,Severe,Low Risk,Low Risk
