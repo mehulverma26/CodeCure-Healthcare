@@ -3,8 +3,7 @@ from flask import Flask, render_template, request, jsonify
 
 app = Flask(__name__)
 
-# --- PHQ-9 Logic (Matching the rules used in your training scripts) ---
-
+# --- PHQ-9 Logic ---
 
 def map_severity_label(phq_sum):
     # 0–4 minimal, 5–9 mild, 10–14 moderate, 15–19 mod-severe, 20–27 severe
@@ -18,7 +17,6 @@ def map_severity_label(phq_sum):
         return 3
     else:
         return 4
-
 
 SEVERITY_MAP = {
     0: "Minimal Depression",
@@ -53,7 +51,6 @@ RECOMMENDATION_MESSAGES = {
 
 # --- Flask Routes ---
 
-
 @app.route("/")
 def home():
     """Renders the main survey page."""
@@ -63,10 +60,15 @@ def home():
 @app.route("/api/predict_severity", methods=["POST"])
 def predict_severity():
     """
-    Receives PHQ-9 scores from the frontend, calculates the sum, and
-    determines the severity stage and recommendation context.
+    Receives PHQ-9 scores and User Details from the frontend.
+    Calculates the sum and determines the severity stage.
     """
     data = request.json
+
+    # Extract user details (optional for logic, but good for logging/personalization)
+    user_name = data.get("name", "User")
+    user_age = data.get("age")
+    user_gender = data.get("gender")
 
     # Check if all 9 PHQ scores are present and valid
     try:
@@ -88,17 +90,24 @@ def predict_severity():
     # 3. Get recommendation details
     recommendation = RECOMMENDATION_MESSAGES.get(severity_label_int)
 
+    # Construct response
     response = {
+        "greeting": f"Hi {user_name}",
         "phq_sum": phq_sum,
         "severity_text": severity_text,
         "risk_label": risk_label,
         "recommendation_message": recommendation["message"],
         "search_context": recommendation["search_context"],
+        # Echoing back details if needed for confirmation
+        "user_details": {
+            "name": user_name,
+            "age": user_age,
+            "gender": user_gender
+        }
     }
 
     return jsonify(response)
 
 
 if __name__ == "__main__":
-    # Set host to '0.0.0.0' to make it accessible externally (if needed)
     app.run(debug=True, host="127.0.0.1", port=5000)

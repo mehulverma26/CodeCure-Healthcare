@@ -24,6 +24,8 @@
         .severity-severe { background-color: #fecaca; color: #7f1d1d; border-color: #ef4444; }
         .btn-primary { background-color: #10b981; transition: background-color 0.2s; }
         .btn-primary:hover { background-color: #059669; }
+        .btn-secondary { background-color: #e5e7eb; color: #374151; transition: background-color 0.2s; }
+        .btn-secondary:hover { background-color: #d1d5db; }
     </style>
 </head>
 <body class="p-4 md:p-8">
@@ -35,29 +37,86 @@
             <p class="text-gray-500 mt-1">Based on the PHQ-9 Standard Screener</p>
         </header>
 
-        <!-- PHQ-9 Survey Section -->
-        <section id="survey-section" class="bg-white p-6 md:p-8 rounded-xl card mb-8">
-            <h2 class="text-xl font-semibold mb-6 text-gray-700">Step 1: PHQ-9 Questionnaire</h2>
-            <p class="mb-4 text-sm text-gray-600">Over the last 2 weeks, how often have you been bothered by any of the following problems?</p>
+        <!-- Step 1: User Details Section -->
+        <section id="details-section" class="bg-white p-6 md:p-8 rounded-xl card mb-8">
+            <h2 class="text-xl font-semibold mb-4 text-gray-700">Step 1: User Details</h2>
+            <p class="mb-6 text-sm text-gray-600">Please provide some basic information to get started.</p>
+            
+            <form id="details-form" class="space-y-5 max-w-lg">
+                <div>
+                    <label for="user-name" class="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
+                    <input type="text" id="user-name" placeholder="e.g., John Doe" required
+                           class="w-full p-3 border border-gray-300 rounded-lg focus:ring-emerald-500 focus:border-emerald-500">
+                </div>
+                
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label for="user-age" class="block text-sm font-medium text-gray-700 mb-1">Age</label>
+                        <input type="number" id="user-age" placeholder="e.g., 30" min="1" max="120" required
+                               class="w-full p-3 border border-gray-300 rounded-lg focus:ring-emerald-500 focus:border-emerald-500">
+                    </div>
+                    <div>
+                        <label for="user-gender" class="block text-sm font-medium text-gray-700 mb-1">Gender</label>
+                        <select id="user-gender" required
+                                class="w-full p-3 border border-gray-300 rounded-lg focus:ring-emerald-500 focus:border-emerald-500">
+                            <option value="" disabled selected>Select...</option>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                            <option value="Non-binary">Non-binary</option>
+                            <option value="Prefer not to say">Prefer not to say</option>
+                        </select>
+                    </div>
+                </div>
+            </form>
+
+            <button onclick="submitDetails()" 
+                    class="w-full md:w-auto md:px-10 btn-primary text-white font-semibold py-3 mt-8 rounded-lg shadow-md hover:shadow-lg focus:outline-none focus:ring-4 focus:ring-emerald-500/50">
+                Start Assessment
+            </button>
+        </section>
+
+        <!-- Step 2: PHQ-9 Survey Section (Hidden initially) -->
+        <section id="survey-section" class="hidden bg-white p-6 md:p-8 rounded-xl card mb-8">
+            <h2 class="text-xl font-semibold mb-4 text-gray-700">Step 2: PHQ-9 Questionnaire</h2>
+            
+            <!-- Progress Bar -->
+            <div class="mb-8">
+                <div class="flex justify-between mb-1">
+                    <span class="text-xs font-medium text-emerald-700">Progress</span>
+                    <span class="text-xs font-medium text-emerald-700" id="progress-text">0%</span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-2.5">
+                    <div id="progress-bar" class="bg-emerald-500 h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <p class="mb-6 text-sm text-gray-600">Over the last 2 weeks, how often have you been bothered by any of the following problems?</p>
             
             <form id="phq-form" class="space-y-6">
                 <!-- Question structure will be injected by JavaScript -->
             </form>
 
-            <button onclick="calculateAndPredict()" id="submit-btn" 
-                    class="w-full btn-primary text-white font-semibold py-3 mt-8 rounded-lg shadow-md hover:shadow-lg focus:outline-none focus:ring-4 focus:ring-emerald-500/50">
-                Calculate Severity & Get Recommendations
-            </button>
+            <div class="flex gap-4 mt-8">
+                <button onclick="goBackToDetails()" class="w-1/3 btn-secondary font-semibold py-3 rounded-lg focus:outline-none">
+                    Back
+                </button>
+                <button onclick="calculateAndPredict()" id="submit-btn" 
+                        class="w-2/3 btn-primary text-white font-semibold py-3 rounded-lg shadow-md hover:shadow-lg focus:outline-none focus:ring-4 focus:ring-emerald-500/50">
+                    Submit & Get Results
+                </button>
+            </div>
         </section>
 
-        <!-- Results and Recommendation Section (Hidden initially) -->
+        <!-- Step 3: Results and Recommendation Section (Hidden initially) -->
         <section id="results-section" class="hidden">
             <div class="bg-white p-6 md:p-8 rounded-xl card mb-8">
-                <h2 class="text-xl font-semibold mb-6 text-gray-700">Step 2: Prediction Results</h2>
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-xl font-semibold text-gray-700">Step 3: Prediction Results</h2>
+                </div>
 
                 <!-- Severity Result Card -->
                 <div id="severity-display" class="p-6 rounded-xl border-4 text-center mb-6">
-                    <p class="text-lg font-medium text-gray-600">Your Current Status:</p>
+                    <p id="greeting-text" class="text-lg font-medium text-gray-600">Hi there, here is your status:</p>
                     <h3 id="predicted-severity-text" class="text-4xl font-extrabold mt-1">...</h3>
                     <p id="risk-level-text" class="text-sm font-medium mt-2">...</p>
                 </div>
@@ -85,6 +144,18 @@
                         <!-- Search results will be injected here -->
                     </div>
                 </div>
+
+                <!-- Retake Assessment Buttons -->
+                <div class="mt-10 pt-6 border-t border-gray-100 flex justify-center gap-6 text-sm">
+                    <button onclick="retakeAssessment()" 
+                            class="text-emerald-600 hover:text-emerald-800 font-medium focus:outline-none underline">
+                        Retake Assessment (Same User)
+                    </button>
+                    <button onclick="resetApp()" 
+                            class="text-gray-500 hover:text-gray-700 font-medium focus:outline-none underline">
+                        New User / Reset All
+                    </button>
+                </div>
             </div>
         </section>
         
@@ -98,11 +169,13 @@
     </div>
 
     <script>
-        // fetch("/static/config.json")
-        // .then(r => r.json())
-        // .then(cfg => {
-        //     console.log(cfg);
-        // });
+        // --- Global State ---
+        let userDetails = {
+            name: '',
+            age: '',
+            gender: ''
+        };
+
         // PHQ-9 Questions (Text and corresponding PHQ item name)
         const PHQ_QUESTIONS = [
             "Little interest or pleasure in doing things",
@@ -125,7 +198,42 @@
             { range: [20, 27], label: "Severe Depression", class: "severity-severe", message: "Your scores suggest severe depressive symptoms. Please seek professional help (psychiatrist or emergency services) immediately." },
         ];
 
-        // Function to initialize the PHQ-9 form
+        // --- Step 1: User Details Logic ---
+
+        function submitDetails() {
+            const name = document.getElementById('user-name').value.trim();
+            const age = document.getElementById('user-age').value;
+            const gender = document.getElementById('user-gender').value;
+
+            if (!name || !age || !gender) {
+                showToast("Please fill in all details to proceed.");
+                return;
+            }
+
+            userDetails = { name, age, gender };
+
+            // Transition to Step 2
+            document.getElementById('details-section').classList.add('hidden');
+            document.getElementById('survey-section').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function goBackToDetails() {
+            document.getElementById('survey-section').classList.add('hidden');
+            document.getElementById('details-section').classList.remove('hidden');
+        }
+
+        function resetApp() {
+            // Full Reset
+            document.getElementById('details-form').reset();
+            userDetails = { name: '', age: '', gender: '' };
+            retakeAssessment();
+            document.getElementById('survey-section').classList.add('hidden');
+            document.getElementById('details-section').classList.remove('hidden');
+        }
+
+        // --- Step 2: PHQ-9 Logic ---
+
         function initializeForm() {
             const form = document.getElementById('phq-form');
             form.innerHTML = '';
@@ -138,36 +246,54 @@
                 qDiv.innerHTML = `
                     <p class="font-medium text-gray-700 mb-3">${qNum}. ${question}</p>
                     <div class="flex flex-wrap gap-4">
-                        <label class="flex items-center text-sm text-gray-600 cursor-pointer">
-                            <input type="radio" name="${phqName}" value="0" required class="form-radio text-emerald-500 mr-1"> Not at all (0)
+                        <label class="flex items-center text-sm text-gray-600 cursor-pointer hover:text-emerald-600">
+                            <input type="radio" name="${phqName}" value="0" required class="form-radio text-emerald-500 mr-1 focus:ring-emerald-500" onchange="updateProgressBar()"> Not at all (0)
                         </label>
-                        <label class="flex items-center text-sm text-gray-600 cursor-pointer">
-                            <input type="radio" name="${phqName}" value="1" required class="form-radio text-emerald-500 mr-1"> Several days (1)
+                        <label class="flex items-center text-sm text-gray-600 cursor-pointer hover:text-emerald-600">
+                            <input type="radio" name="${phqName}" value="1" required class="form-radio text-emerald-500 mr-1 focus:ring-emerald-500" onchange="updateProgressBar()"> Several days (1)
                         </label>
-                        <label class="flex items-center text-sm text-gray-600 cursor-pointer">
-                            <input type="radio" name="${phqName}" value="2" required class="form-radio text-emerald-500 mr-1"> More than half the days (2)
+                        <label class="flex items-center text-sm text-gray-600 cursor-pointer hover:text-emerald-600">
+                            <input type="radio" name="${phqName}" value="2" required class="form-radio text-emerald-500 mr-1 focus:ring-emerald-500" onchange="updateProgressBar()"> More than half the days (2)
                         </label>
-                        <label class="flex items-center text-sm text-gray-600 cursor-pointer">
-                            <input type="radio" name="${phqName}" value="3" required class="form-radio text-emerald-500 mr-1"> Nearly every day (3)
+                        <label class="flex items-center text-sm text-gray-600 cursor-pointer hover:text-emerald-600">
+                            <input type="radio" name="${phqName}" value="3" required class="form-radio text-emerald-500 mr-1 focus:ring-emerald-500" onchange="updateProgressBar()"> Nearly every day (3)
                         </label>
                     </div>
                 `;
                 form.appendChild(qDiv);
             });
+            updateProgressBar();
         }
 
-        // Function to calculate the PHQ sum and determine severity
-        function calculatePHQSum() {
+        function updateProgressBar() {
+            const totalQuestions = 9;
+            let answeredCount = 0;
+            for(let i=1; i<=9; i++) {
+                if(document.querySelector(`input[name="phq${i}"]:checked`)) {
+                    answeredCount++;
+                }
+            }
+            const percentage = Math.round((answeredCount / totalQuestions) * 100);
+            document.getElementById('progress-bar').style.width = `${percentage}%`;
+            document.getElementById('progress-text').textContent = `${percentage}%`;
+        }
+
+        // --- Step 3: Results & API Logic ---
+
+        function calculateAndPredict() {
             const form = document.getElementById('phq-form');
             let phqSum = 0;
             let allAnswered = true;
+            let answers = {};
 
             for (let i = 1; i <= 9; i++) {
                 const phqName = `phq${i}`;
                 const checked = form.querySelector(`input[name="${phqName}"]:checked`);
                 
                 if (checked) {
-                    phqSum += parseInt(checked.value, 10);
+                    const val = parseInt(checked.value, 10);
+                    phqSum += val;
+                    answers[phqName] = val;
                 } else {
                     allAnswered = false;
                     break;
@@ -175,68 +301,74 @@
             }
 
             if (!allAnswered) {
-                return { phqSum: null, error: "Please answer all 9 questions." };
+                showToast("Please answer all 9 questions.");
+                return;
             }
 
-            // Determine severity label based on the sum
-            const result = SEVERITY_MAP.find(item => phqSum >= item.range[0] && phqSum <= item.range[1]);
-            
-            // Determine risk level for recommendation context
-            // High Risk is Moderately Severe (15-19) or Severe (20-27)
-            const isHighRisk = phqSum >= 15;
-            const riskLabel = isHighRisk ? "HIGH RISK" : "LOW TO MODERATE RISK";
-
-            return { 
-                phqSum: phqSum, 
-                severity: result, 
-                riskLabel: riskLabel,
-                error: null 
+            // Prepare payload
+            const payload = {
+                ...answers,
+                name: userDetails.name,
+                age: userDetails.age,
+                gender: userDetails.gender
             };
+
+            // Call Backend API
+            fetch('/api/predict_severity', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            })
+            .then(res => res.json())
+            .then(data => {
+                // Use backend response for reliability
+                const severity = SEVERITY_MAP.find(s => s.label === data.severity_text);
+                displayResults(data.phq_sum, severity, data.risk_label, data.greeting);
+                
+                // Set search context
+                document.getElementById('location-input').setAttribute('data-search-context', data.search_context);
+            })
+            .catch(err => {
+                console.error(err);
+                // Fallback to local logic if API fails
+                const severity = SEVERITY_MAP.find(item => phqSum >= item.range[0] && phqSum <= item.range[1]);
+                const isHighRisk = phqSum >= 15;
+                const riskLabel = isHighRisk ? "HIGH RISK" : "LOW TO MODERATE RISK";
+                displayResults(phqSum, severity, riskLabel, `Hi ${userDetails.name}`);
+            });
         }
 
-        // Function to display the results in the UI
-        function displayResults(phqSum, severity, riskLabel) {
+        function displayResults(phqSum, severity, riskLabel, greeting) {
             const displayDiv = document.getElementById('severity-display');
+            
+            document.getElementById('greeting-text').textContent = `${greeting}, your current status:`;
             document.getElementById('predicted-severity-text').textContent = `${severity.label} (Score: ${phqSum})`;
             document.getElementById('risk-level-text').textContent = `Risk Level: ${riskLabel}`;
             document.getElementById('recommendation-message').textContent = severity.message;
             
-            // Apply dynamic styling
-            displayDiv.className = `p-6 rounded-xl border-4 text-center mb-6 ${severity.class}`;
+            displayDiv.className = 'p-6 rounded-xl border-4 text-center mb-6';
+            displayDiv.classList.add(severity.class);
 
             document.getElementById('survey-section').classList.add('hidden');
             document.getElementById('results-section').classList.remove('hidden');
-        }
-
-        // Main prediction function (simulating model prediction by using the PHQ-9 rules)
-        function calculateAndPredict() {
-            const result = calculatePHQSum();
-
-            if (result.error) {
-                showToast(result.error);
-                return;
-            }
-
-            // Since your model learned the PHQ-9 rules perfectly, we apply the rule directly here.
-            displayResults(result.phqSum, result.severity, result.riskLabel);
-
-            // Automatically set recommendation search query based on severity
-            const locationInput = document.getElementById('location-input');
-            const severityInt = result.severity.range[0];
-            let searchContext = "";
             
-            if (severityInt >= 15) {
-                searchContext = "psychiatrist specializing in severe depression";
-            } else if (severityInt >= 10) {
-                searchContext = "licensed therapist or counselor";
-            } else {
-                searchContext = "mental health support groups or wellness centers";
-            }
-            locationInput.setAttribute('data-search-context', searchContext);
+            document.getElementById('app').scrollIntoView({ behavior: 'smooth' });
         }
 
-        // --- Gemini API Integration for Doctor Recommendation (Google Search) ---
-        
+        function retakeAssessment() {
+            const form = document.getElementById('phq-form');
+            form.reset();
+            updateProgressBar();
+            document.getElementById('search-output').innerHTML = '';
+            document.getElementById('search-status').textContent = '';
+            document.getElementById('location-input').value = '';
+            
+            document.getElementById('results-section').classList.add('hidden');
+            document.getElementById('survey-section').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // --- Gemini API Integration ---
         async function findDoctors() {
             const location = document.getElementById('location-input').value.trim();
             const searchContext = document.getElementById('location-input').getAttribute('data-search-context');
@@ -244,7 +376,7 @@
             const statusP = document.getElementById('search-status');
 
             if (!location) {
-                showToast("Please enter your city and state/country to search for doctors.");
+                showToast("Please enter your city and state/country.");
                 return;
             }
 
@@ -252,100 +384,82 @@
             outputDiv.innerHTML = '';
             statusP.textContent = 'Searching Google for recommended specialists...';
             
-            const userQuery = `Find top-rated ${searchContext} near ${location}, including contact or booking information.`;
+            let apiKey = "";
+            try {
+                await fetch("/static/config.json").then(r => r.json()).then(cfg=>{apiKey=cfg.API_KEY});
+            } catch (e) {}
             
-            await fetch("/static/config.json").then(r => r.json()).then(cfg=>{apiKey=cfg.API_KEY});
-
-            // Gemini API Setup
+            const userQuery = `Find top-rated ${searchContext} near ${location}, including contact or booking information.`;
+            const systemPrompt = "Act as a compassionate mental health resource coordinator. Use Google Search to find 3 highly relevant and top-rated medical or mental health professionals. Summarize findings with name, specialization, and source link.";
+            
+            // Gemini API call logic (same as before)
             const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
-
-            // System instructions guide the model's persona and output
-            const systemPrompt = "Act as a compassionate mental health resource coordinator. Given the user's location and need, use Google Search to find 3 highly relevant and top-rated medical or mental health professionals (Psychiatrists or Licensed Therapists). Summarize the findings clearly, providing the professional's name, specialization, and a direct source link.";
-
+            
             const payload = {
                 contents: [{ parts: [{ text: userQuery }] }],
                 tools: [{ "google_search": {} }],
-                systemInstruction: {
-                    parts: [{ text: systemPrompt }]
-                },
+                systemInstruction: { parts: [{ text: systemPrompt }] },
             };
-            
-            // Retry logic with exponential backoff
-            const maxRetries = 3;
+
+            // ... (Existing retry logic and fetch implementation remains the same)
+            // For brevity in this specific snippet, assuming the previous fetch logic is preserved or re-pasted below.
+            // Re-implementing fetch here to ensure full functionality in the file output:
+             const maxRetries = 3;
             let attempt = 0;
             let response;
-            
             while (attempt < maxRetries) {
                 try {
                     const delay = Math.pow(2, attempt) * 1000;
                     if (attempt > 0) await new Promise(resolve => setTimeout(resolve, delay));
-
                     response = await fetch(apiUrl, {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify(payload)
                     });
-
                     if (response.ok) break; 
-                    throw new Error(`API returned status ${response.status}`);
+                    throw new Error(`API status ${response.status}`);
                 } catch (error) {
                     attempt++;
-                    console.error(`Attempt ${attempt} failed:`, error);
                     if (attempt === maxRetries) {
                          showLoading(false);
-                         statusP.textContent = 'Search failed after multiple attempts. Please try again later or check your network.';
+                         statusP.textContent = 'Search failed. Please try again.';
                          return;
                     }
                 }
             }
             
             showLoading(false);
-            
             const result = await response.json();
             const candidate = result.candidates?.[0];
 
             if (candidate && candidate.content?.parts?.[0]?.text) {
                 const text = candidate.content.parts[0].text;
                 let sources = [];
-                const groundingMetadata = candidate.groundingMetadata;
-
-                if (groundingMetadata && groundingMetadata.groundingAttributions) {
-                    sources = groundingMetadata.groundingAttributions
-                        .map(attribution => ({
-                            uri: attribution.web?.uri,
-                            title: attribution.web?.title,
-                        }))
-                        .filter(source => source.uri && source.title);
+                if (candidate.groundingMetadata?.groundingAttributions) {
+                    sources = candidate.groundingMetadata.groundingAttributions
+                        .map(a => ({ uri: a.web?.uri, title: a.web?.title }))
+                        .filter(s => s.uri && s.title);
                 }
-
-                statusP.textContent = 'Results found. Contact details may be in the source links.';
+                statusP.textContent = 'Results found.';
                 renderDoctorResults(text, sources);
-
             } else {
-                statusP.textContent = 'No specific results found. Please try a different location or search term.';
+                statusP.textContent = 'No specific results found.';
             }
         }
-        
-        // --- UI Rendering Helpers ---
 
         function renderDoctorResults(text, sources) {
             const outputDiv = document.getElementById('search-output');
-            
-            // Display the text generated by the model first
             const textBlock = document.createElement('div');
             textBlock.className = 'p-4 border border-gray-200 rounded-lg bg-emerald-50';
-            textBlock.innerHTML = `<p class="font-semibold text-gray-700 mb-2">Recommended Professionals Summary:</p><div class="text-sm text-gray-600">${text.replace(/\n/g, '<br>')}</div>`;
+            textBlock.innerHTML = `<p class="font-semibold text-gray-700 mb-2">Recommended Professionals:</p><div class="text-sm text-gray-600">${text.replace(/\n/g, '<br>')}</div>`;
             outputDiv.appendChild(textBlock);
 
-            // Display the search sources
             if (sources.length > 0) {
                 const sourceBlock = document.createElement('div');
                 sourceBlock.className = 'p-4 border border-gray-200 rounded-lg bg-gray-50';
-                sourceBlock.innerHTML = `<p class="font-semibold text-gray-700 mb-2 text-sm">Sources for Recommendations:</p>`;
-                
+                sourceBlock.innerHTML = `<p class="font-semibold text-gray-700 mb-2 text-sm">Sources:</p>`;
                 const ul = document.createElement('ul');
                 ul.className = 'list-disc list-inside space-y-1 text-xs text-gray-600';
-
                 sources.forEach(source => {
                     const li = document.createElement('li');
                     li.innerHTML = `<a href="${source.uri}" target="_blank" class="text-blue-600 hover:text-blue-800 break-words">${source.title || source.uri}</a>`;
@@ -355,7 +469,7 @@
                 outputDiv.appendChild(sourceBlock);
             }
         }
-        
+
         function showLoading(show) {
             document.getElementById('loading-indicator').classList.toggle('hidden', !show);
             document.getElementById('find-doctors-btn').disabled = show;
@@ -372,7 +486,6 @@
             }, 3000);
         }
 
-        // Initialize the form when the page loads
         document.addEventListener('DOMContentLoaded', initializeForm);
     </script>
 </body>
